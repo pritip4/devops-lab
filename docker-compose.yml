@@ -1,0 +1,21 @@
+services:
+  app:
+    build: ./app
+    ports: ["8080:8080"]
+  selenium:
+    image: selenium/standalone-chrome:4.25.0
+    shm_size: 2gb
+    ports: ["4444:4444"]
+  tests:
+    image: maven:3.9-eclipse-temurin-17
+    profiles: ["test"]
+    working_dir: /src
+    volumes: ["./app:/src", "m2:/root/.m2"]
+    environment:
+      BASE_URL: http://app:8080
+      UI_URL: http://app:8080
+      GRID_URL: http://selenium:4444
+    depends_on: [app, selenium]
+    command: sh -c "sleep 10 && mvn -B test"
+volumes:
+  m2:
