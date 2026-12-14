@@ -6,3 +6,24 @@
 # TODO 3: try up to 3 times, 5 seconds apart
 # TODO 4: append each attempt with a timestamp to health.log
 # TODO 5: exit 0 on a 200, otherwise 1
+#!/usr/bin/env bash
+url="$1"  
+
+if [[ -z "$url" ]]; then
+   echo "Usage: healthcheck.sh <url>"
+   exit 1
+fi
+
+for attempt in 1 2 3; do
+  echo "Attempt $attempt"
+  code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"    
+  echo "$(date '+%F %T') attempt=$attempt url=$url code=$code" >> health.log
+  if [[ "$code" == "200" ]]; then
+    echo "PASS"
+    exit 0
+  fi
+     
+  sleep 5
+done
+  echo "FAIL"
+  exit 1
