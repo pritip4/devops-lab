@@ -18,4 +18,10 @@ public class ApiTest {
     public void unknownPathReturns404() {
         given().baseUri(baseUrl).when().get("/nope").then().statusCode(404);
     }
+
+    @Test
+    public void versionIsReturned() {
+        given().baseUri(baseUrl).when().get("/version")
+            .then().statusCode(200).body("version", equalTo("1.0.0"));
+}
 }
