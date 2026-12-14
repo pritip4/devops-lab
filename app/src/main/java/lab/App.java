@@ -24,6 +24,7 @@ public class App {
                     + "<body><h1 id=\"title\">DevOps Lab</h1></body></html>");
         });
         server.createContext("/health", ex -> send(ex, 200, "application/json", "{\"status\":\"UP\"}"));
+        server.createContext("/version", ex -> send(ex, 200, "application/json", "{\"version\":\"1.0.0\"}"));
         server.createContext("/metrics", ex -> send(ex, 200, "text/plain; version=0.0.4",
                 "# TYPE app_requests_total counter\napp_requests_total " + REQUESTS.get() + "\n"));
         server.start();
