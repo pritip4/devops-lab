@@ -23,7 +23,9 @@ for attempt in 1 2 3; do
     exit 0
   fi
      
-  sleep 5
+  if (( attempt < 3 )); then
+        sleep 5
+ fi
 done
   echo "FAIL"
   exit 1
