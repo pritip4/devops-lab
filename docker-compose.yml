@@ -2,10 +2,20 @@ services:
   app:
     build: ./app
     ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
   selenium:
     image: selenium/standalone-chrome:4.25.0
     shm_size: 2gb
     ports: ["4444:4444"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/status"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   tests:
     image: maven:3.9-eclipse-temurin-17
     profiles: ["test"]
@@ -15,7 +25,13 @@ services:
       BASE_URL: http://app:8080
       UI_URL: http://app:8080
       GRID_URL: http://selenium:4444
-    depends_on: [app, selenium]
-    command: sh -c "sleep 10 && mvn -B test"
+    # depends_on: [app, selenium]
+    # command: sh -c "sleep 10 && mvn -B test"
+    depends_on:
+      app:
+        condition: service_healthy
+      selenium:
+        condition: service_healthy
+    command: mvn -B test
 volumes:
   m2:
