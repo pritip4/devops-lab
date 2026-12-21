@@ -22,6 +22,6 @@ public class ApiTest {
     @Test
     public void versionIsReturned() {
         given().baseUri(baseUrl).when().get("/version")
-            .then().statusCode(200).body("version", equalTo("9.9.9"));
+            .then().statusCode(200).body("version", equalTo("1.0.0"));
 }
 }
