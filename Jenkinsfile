@@ -10,7 +10,7 @@ pipeline {
       steps { sh 'docker compose up -d --wait app' }
     }
     stage('Smoke test') {
-      steps { sh 'docker compose exec -T app curl -fsS http://localhost:8080/version' }
+      steps { sh 'docker compose exec -T app curl -fsS http://localhost:8080/nope' }
     }
   }
   post {
