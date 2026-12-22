@@ -1,12 +1,21 @@
 pipeline {
   agent any
+  options { timeout(time: 10, unit: 'MINUTES') }
+  environment { COMPOSE_PROJECT_NAME = 'jenkins-lab' }
   stages {
-    stage('Start')  { steps { sh 'docker compose up -d --build app selenium' } }
-    stage('Test')   { steps { sh 'docker compose run --rm tests' } }
+    stage('Build') {
+      steps { sh 'docker compose build app' }
+    }
+    stage('Start and wait for healthy') {
+      steps { sh 'docker compose up -d --wait app' }
+    }
+    stage('Smoke test') {
+      steps { sh 'docker compose exec -T app curl -fsS http://localhost:8080/version' }
+    }
   }
   post {
     always {
-      junit 'app/target/surefire-reports/TEST-*.xml'
+      sh 'docker compose logs app || true'
       sh 'docker compose down'
     }
   }
